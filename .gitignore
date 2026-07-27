@@ -1,0 +1,14 @@
+# SAS
+*.sas7bdat
+*.sas7bcat
+*.log
+*.lst
+sasuser.*
+*.bak
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*~
+.idea/
+.vscode/
