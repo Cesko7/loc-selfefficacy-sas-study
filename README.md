@@ -62,10 +62,15 @@ Its steps:
 
 ## Results
 
-The rendered SAS output for the full run is in
-[`results/analysis_results.html`](results/analysis_results.html) — open it in a
-browser to see every table and plot (means, t-tests, reliability, normality
-diagnostics, and all regression models).
+**[View the charts and diagnostics »](results/RESULTS.md)** — histograms, Q–Q
+plots, and regression diagnostic panels, rendered inline so they display right
+here on GitHub.
+
+The complete SAS output (every numeric table *plus* the charts) is in
+[`results/analysis_results.html`](results/analysis_results.html). GitHub shows
+`.html` files as raw source, so download it and open it in a browser to see the
+fully rendered report — or browse the charts in
+[`results/RESULTS.md`](results/RESULTS.md) without downloading anything.
 
 ## Techniques demonstrated
 
