@@ -11,25 +11,25 @@ coding, dummy variables, change scores), checking scale reliability and
 distributional assumptions, and fitting a series of models to estimate the
 intervention effect while accounting for the study's clustered design.
 
-> **New to the project?** Start with the **[Analysis Q&A](ANALYSIS_QA.md)** — it
+> **New to the project?** Start with the **[Analysis Q&A](ANALYSIS_QA.md)**. It
 > answers, in plain language and with the actual numbers, what the study asks,
 > what it found, and how to read the methods. (Note: the dataset is
 > AI-generated/synthetic, used to demonstrate the workflow.)
 
 ## Data
 
-`data/survey_data.csv` — a **synthetic** survey dataset of 2,000 participants.
-Because the data is simulated, it can be shared openly and used to reproduce
-every result in this repository.
+The file `data/survey_data.csv` is a **synthetic** survey dataset of 2,000
+participants. Because the data is simulated, it can be shared openly and used to
+reproduce every result in this repository.
 
 Each row is one participant. The columns include:
 
 - `id`, `intervention` (1 = intervention, 0 = comparison), `sex`, `age`,
-  `college` (1–4), `year` (1 = freshman … 4 = senior)
-- `loc_1_bl`–`loc_10_bl` and `loc_1_fu`–`loc_10_fu` — the ten Locus of Control
-  items at baseline and follow-up
-- `eff_1_bl`–`eff_5_bl` and `eff_1_fu`–`eff_5_fu` — the five Self-Efficacy items
-  at baseline and follow-up
+  `college` (values 1 to 4), `year` (1 = freshman up to 4 = senior)
+- `loc_1_bl` through `loc_10_bl` and `loc_1_fu` through `loc_10_fu`, the ten
+  Locus of Control items at baseline and follow-up
+- `eff_1_bl` through `eff_5_bl` and `eff_1_fu` through `eff_5_fu`, the five
+  Self-Efficacy items at baseline and follow-up
 
 ## What the analysis does
 
@@ -46,7 +46,7 @@ Its steps:
   that missing items are handled correctly.
 
 **Reliability and assumptions**
-- `PROC CORR ALPHA` for scale reliability — Cronbach's alpha is ≈ **0.85** for
+- `PROC CORR ALPHA` for scale reliability. Cronbach's alpha is about **0.85** for
   both the LOC and Self-Efficacy scales, indicating good internal consistency.
 - `PROC UNIVARIATE` with normal overlays and skewness/kurtosis insets to check
   the distribution of the total scores.
@@ -67,21 +67,21 @@ Its steps:
 
 ## Results
 
-**[View the charts and diagnostics »](results/RESULTS.md)** — histograms, Q–Q
+**[View the charts and diagnostics](results/RESULTS.md)**: histograms, Q-Q
 plots, and regression diagnostic panels, rendered inline so they display right
 here on GitHub.
 
-The complete SAS output (every numeric table *plus* the charts) is in
+The complete SAS output (every numeric table plus the charts) is in
 [`results/analysis_results.html`](results/analysis_results.html). GitHub shows
 `.html` files as raw source, so download it and open it in a browser to see the
-fully rendered report — or browse the charts in
+fully rendered report, or browse the charts in
 [`results/RESULTS.md`](results/RESULTS.md) without downloading anything.
 
 ## Techniques demonstrated
 
-Data import and labeling · scale construction and reverse coding · dummy-variable
-creation · reliability analysis (Cronbach's alpha) · distributional/normality
-checking · independent-samples t-tests · lagged dependent-variable regression ·
+Data import and labeling, scale construction and reverse coding, dummy-variable
+creation, reliability analysis (Cronbach's alpha), distributional/normality
+checking, independent-samples t-tests, lagged dependent-variable regression, and
 clustered / complex-survey modeling (`GLM`, `SURVEYREG`, `GENMOD`/GEE, `REG`).
 
 ## Reproducing the analysis
