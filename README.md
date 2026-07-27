@@ -11,6 +11,11 @@ coding, dummy variables, change scores), checking scale reliability and
 distributional assumptions, and fitting a series of models to estimate the
 intervention effect while accounting for the study's clustered design.
 
+> **New to the project?** Start with the **[Analysis Q&A](ANALYSIS_QA.md)** — it
+> answers, in plain language and with the actual numbers, what the study asks,
+> what it found, and how to read the methods. (Note: the dataset is
+> AI-generated/synthetic, used to demonstrate the workflow.)
+
 ## Data
 
 `data/survey_data.csv` — a **synthetic** survey dataset of 2,000 participants.
