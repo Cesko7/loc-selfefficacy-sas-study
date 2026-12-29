@@ -1,6 +1,14 @@
+/* ====================================================================
+   Locus of Control and Self-Efficacy intervention study
+   Input:  data/survey_data.csv (synthetic, N = 2,000)
+   ==================================================================== */
+
 /* Update the path below to wherever you place data/survey_data.csv.        */
 /* In SAS OnDemand for Academics this must be an absolute server path,       */
 /* e.g. /home/<your-username>/survey_data.csv                               */
+/* ====================================================================
+   1. Import data
+   ==================================================================== */
 proc import datafile='/home/your-username/survey_data.csv'
     out=work.survey_data
     dbms=csv
@@ -8,16 +16,13 @@ proc import datafile='/home/your-username/survey_data.csv'
     getnames=yes;
 run;
 
-/* data survey_data_summary;
-    set survey_data;
-    
-proc contents data=survey_data_summary;
-run;	*/
-
+/* ====================================================================
+   2. Build analysis dataset
+   ==================================================================== */
 data survey_data_summary;
     set survey_data;
-    
-        label 
+
+        label
         id = 'Participant ID'
         intervention = 'Intervention Group (1=Intervention, 0=Comparison)'
         sex = 'Sex (1=Male, 0=Female)'
@@ -60,74 +65,47 @@ data survey_data_summary;
         se_followup_total = 'Total Self-Efficacy Score at Follow-up (Sum of Self-Efficacy Items)'
         intervention_group = 'Dummy Variable for Intervention Group (1=Intervention, 0=Comparison)'
         comparison_group = 'Dummy Variable for Comparison Group (1=Comparison, 0=Intervention)';
-    
+
     /* Reverse code LOC items 5, 6, 7 at baseline */
     loc_5_bl_r = 6 - loc_5_bl;
     loc_6_bl_r = 6 - loc_6_bl;
     loc_7_bl_r = 6 - loc_7_bl;
-    
+
     label loc_5_bl_r = 'Reverse coded item 5 at baseline'
           loc_6_bl_r = 'Reverse coded item 6 at baseline'
           loc_7_bl_r = 'Reverse coded item 7 at baseline';
-
-/*proc freq data=survey_data_summary;
-tables loc_5_bl loc_5_bl_r loc_5_bl*loc_5_bl_r
-loc_6_bl loc_6_bl_r loc_6_bl*loc_6_bl_r
-loc_7_bl loc_7_bl_r loc_7_bl*loc_7_bl_r/list missing;
-run;	*/
 
     /* Reverse code LOC items 5, 6, 7 at follow-up */
     loc_5_fu_r = 6 - loc_5_fu;
     loc_6_fu_r = 6 - loc_6_fu;
     loc_7_fu_r = 6 - loc_7_fu;
-    
+
     label loc_5_fu_r = 'Reverse coded item 5 at follow-up'
           loc_6_fu_r = 'Reverse coded item 6 at follow-up'
           loc_7_fu_r = 'Reverse coded item 7 at follow-up';
-          
-/*proc freq data=survey_data_summary;
-tables loc_5_fu loc_5_fu_r loc_5_fu*loc_5_fu_r
-loc_6_fu loc_6_fu_r loc_6_fu*loc_6_fu_r
-loc_7_fu loc_7_fu_r loc_7_fu*loc_7_fu_r/list missing;
-run;	*/
 
 	/* Create dummy variables for college */
     if college = 1 then state_c = 1; else state_c = 0;
     if college = 2 then state_u = 1; else state_u = 0;
     if college = 3 then private_c = 1; else private_c = 0;
     if college = 4 then private_u = 1; else private_u = 0;
-    
+
     label state_c = 'State College Dummy'
     	  state_u = 'State University Dummy'
     	  private_c = 'Private College Dummy'
     	  private_u = 'Private University Dummy';
-    	  
-/* proc freq data=survey_data_summary;
-tables college state_c college*state_c
-college state_u college*state_u
-college private_c college*private_c
-college private_u college*private_u/list missing;
-run;	*/
 
     /* Create dummy variables for year */
     if year = 1 then freshman = 1; else freshman = 0;
     if year = 2 then sophomore = 1; else sophomore = 0;
     if year = 3 then junior = 1; else junior = 0;
     if year = 4 then senior = 1; else senior = 0;
-    
+
     label freshman = 'Freshman Dummy'
     	  sophomore = 'Sophomore Dummy'
     	  junior = 'Junior Dummy'
     	  senior = 'Senior Dummy';
-    	
-/* proc freq data=survey_data_summary;
-tables year freshman year*freshman
-year sophomore year*sophomore
-year junior year*junior
-year senior year*senior/list missing;
-run;	*/
-    
-    /* look up summing vs adding variables due to missing data, also proc print fu and eff */
+
     /* LOC: sum of 10 items */
     loc_baseline_total = sum(loc_1_bl, loc_2_bl, loc_3_bl, loc_4_bl, loc_5_bl_r, loc_6_bl_r, loc_7_bl_r, loc_8_bl, loc_9_bl, loc_10_bl);
     loc_followup_total = sum(loc_1_fu, loc_2_fu, loc_3_fu, loc_4_fu, loc_5_fu_r, loc_6_fu_r, loc_7_fu_r, loc_8_fu, loc_9_fu, loc_10_fu);
@@ -135,20 +113,23 @@ run;	*/
     /* SE: sum of 5 items */
     se_baseline_total = sum(eff_1_bl, eff_2_bl, eff_3_bl, eff_4_bl, eff_5_bl);
     se_followup_total = sum(eff_1_fu, eff_2_fu, eff_3_fu, eff_4_fu, eff_5_fu);
-    
+
     /* Calculate the average for LOC items at baseline and follow-up */
     loc_baseline_avg = mean(of loc_1_bl--loc_10_bl);
     loc_followup_avg = mean(of loc_1_fu--loc_10_fu);
-    
+
     /* Calculate the average for SE items at baseline and follow-up */
     se_baseline_avg = mean(of eff_1_bl--eff_5_bl);
     se_followup_avg = mean(of eff_1_fu--eff_5_fu);
-    
+
     /* Calculate the change score for LOC and SE */
     loc_change = loc_followup_total - loc_baseline_total;
     se_change = se_followup_total - se_baseline_total;
 run;
 
+/* ====================================================================
+   3. Group comparisons and normality
+   ==================================================================== */
 /* Summary Stats. */
 proc means data=survey_data_summary n mean;
     var loc_baseline_total loc_followup_total se_baseline_total se_followup_total;
@@ -165,13 +146,16 @@ proc ttest data=survey_data_summary;
     var loc_followup_total se_followup_total;  /* Variables for which we perform the t-test */
 run;
 
-/* Check for normaility */
+/* Check for normality */
 proc univariate data=survey_data_summary normal;
     var loc_baseline_total loc_followup_total se_baseline_total se_followup_total;
     histogram / normal;
     inset mean std skew kurtosis / position=ne;
 run;
 
+/* ====================================================================
+   4. Scale reliability
+   ==================================================================== */
 /* For calculating Cronbach's Alpha for LOC items at baseline and follow-up */
 proc corr data=survey_data_summary alpha;
     var loc_1_bl loc_2_bl loc_3_bl loc_4_bl loc_5_bl_r loc_6_bl_r loc_7_bl_r loc_8_bl loc_9_bl loc_10_bl;
@@ -182,11 +166,12 @@ proc corr data=survey_data_summary alpha;
     var eff_1_bl eff_2_bl eff_3_bl eff_4_bl eff_5_bl;
 run;
 
+/* ====================================================================
+   5. Regression models
+   ==================================================================== */
 /* Regression models, ignore limited range of outcome variable */
 
-/*proc reg */
-
-/* effect of inter. controlling for bl (lagged dept. variable model) */
+/* Intervention and covariates, with a random college effect */
 proc glm data=survey_data_summary;
     class college;  /* Classify the cluster variable, e.g., college */
     model loc_baseline_total loc_followup_total = intervention sex age year;
@@ -202,7 +187,7 @@ run;
 proc genmod data=survey_data_summary;
     class college id;  /* Clustering variable */
     model loc_followup_total = intervention loc_baseline_total sex age sophomore junior senior state_u private_c private_u / dist=normal link=identity;
-    repeated subject=college / type=ar(1); /* Type specifies the correlation structure (exchangeable in this case) */
+    repeated subject=college / type=ar(1); /* AR(1) working correlation */
 run;
 
 proc reg data=survey_data_summary;
@@ -223,7 +208,9 @@ proc reg data=survey_data_summary;
 	model loc_followup_total = intervention loc_baseline_total;
 run;
 
-/* Regression Models End. */
+/* ====================================================================
+   6. Additional summaries
+   ==================================================================== */
 /* Additional Summary Stats. */
 proc means data=survey_data_summary mean;
     var loc_baseline_avg loc_followup_avg se_baseline_avg se_followup_avg;
