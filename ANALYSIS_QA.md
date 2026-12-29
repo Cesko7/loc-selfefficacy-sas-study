@@ -77,13 +77,11 @@ treatment ended up about 1 to 2 points apart.
 ## Methods questions
 
 **Why are there so many regression models (`GLM`, `SURVEYREG`, `GENMOD`, `REG`)?**
-They estimate the same intervention effect under different assumptions, as a
-robustness exercise. `PROC REG` is plain ordinary least squares; `PROC GLM` adds
-a random effect for institution; `PROC SURVEYREG` treats the design as a complex
-survey with clustering and stratification; `PROC GENMOD` fits a GEE model with a
-working correlation structure for the clustering. When an effect shows up across
-all of them, you can be more confident it isn't an artifact of one modeling
-choice.
+They look at the data under different assumptions. `PROC REG` (ordinary least
+squares) and `PROC GENMOD` (GEE with a working correlation for the clustering)
+estimate the follow-up effect while controlling for baseline. `PROC GLM` adds a
+random effect for institution but does not control for baseline, and
+`PROC SURVEYREG` models the baseline LOC score as a balance check.
 
 **Why "cluster by college"?**
 Students at the same institution are more like each other than students picked at

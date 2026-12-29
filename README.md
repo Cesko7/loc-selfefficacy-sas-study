@@ -1,20 +1,35 @@
-# Locus of Control & Self-Efficacy Intervention Study (SAS)
+# Locus of Control & Self-Efficacy Intervention Study
 
-A SAS analysis of a survey-based intervention study measuring the effect of an
-intervention on students' **Locus of Control (LOC)** and **Self-Efficacy (SE)**,
-comparing an intervention group against a comparison group at baseline and
-follow-up. The project was developed in SAS OnDemand for Academics (SAS Studio).
+![SAS](https://img.shields.io/badge/SAS-OnDemand%20for%20Academics-0766D1)
+![Data](https://img.shields.io/badge/data-synthetic-orange)
+![License](https://img.shields.io/badge/license-MIT-green)
 
-This repository showcases an end-to-end statistical workflow in SAS: importing
-raw survey data, building an analysis-ready dataset (scale scoring, reverse
-coding, dummy variables, change scores), checking scale reliability and
-distributional assumptions, and fitting a series of models to estimate the
-intervention effect while accounting for the study's clustered design.
+Does an intervention improve students' **Locus of Control (LOC)** and
+**Self-Efficacy (SE)**? An end-to-end SAS analysis comparing intervention
+(n = 977) and comparison (n = 1,023) groups at baseline and follow-up.
 
-> **New to the project?** Start with the **[Analysis Q&A](ANALYSIS_QA.md)**. It
-> answers, in plain language and with the actual numbers, what the study asks,
-> what it found, and how to read the methods. (Note: the dataset is
-> AI-generated/synthetic, used to demonstrate the workflow.)
+> The dataset is **synthetic (AI-generated)**. Results demonstrate the methods
+> and are not evidence about real students.
+
+## Key results
+
+| Mean change, baseline to follow-up | Intervention | Comparison | Difference |
+|---|---:|---:|---:|
+| Locus of Control | +1.40 | -0.18 | **+1.58** |
+| Self-Efficacy | -4.32 | -5.39 | **+1.07** |
+
+LOC rose in the intervention group. SE fell in both groups, but less with the
+intervention.
+
+**Explore:** [Analysis Q&A](ANALYSIS_QA.md) | [Charts](results/RESULTS.md) | [SAS code](code/loc_selfefficacy_analysis.sas)
+
+## Repository layout
+
+```
+code/      SAS program
+data/      synthetic survey data (CSV)
+results/   charts (RESULTS.md) and full SAS output (HTML)
+```
 
 ## Data
 
@@ -55,15 +70,12 @@ Its steps:
 - `PROC MEANS` for summary statistics of the total scores.
 - `PROC TTEST` comparing intervention vs. comparison groups on LOC and SE at
   baseline and at follow-up.
-- A suite of regression models estimating the follow-up score from the
-  intervention indicator while controlling for the baseline score and
-  covariates (a lagged dependent-variable specification):
-  - `PROC GLM` with `RANDOM college` to account for clustering by institution.
-  - `PROC SURVEYREG` with `CLUSTER college` and `STRATA year` for the
-    complex-survey design.
-  - `PROC GENMOD` with `REPEATED SUBJECT=college` (AR(1) and exchangeable
-    working correlation structures) for a GEE approach to the clustering.
-  - `PROC REG` ordinary-least-squares models as a comparison baseline.
+- Regression models with the intervention indicator as a predictor:
+  - `PROC REG` and `PROC GENMOD` (GEE, clustered on `college`) model the
+    follow-up score while controlling for the baseline score.
+  - `PROC GLM` adds a random `college` effect, without a baseline control.
+  - `PROC SURVEYREG` (clustered and stratified) models the baseline LOC score,
+    which serves as a balance check.
 
 ## Results
 
@@ -76,13 +88,6 @@ The complete SAS output (every numeric table plus the charts) is in
 `.html` files as raw source, so download it and open it in a browser to see the
 fully rendered report, or browse the charts in
 [`results/RESULTS.md`](results/RESULTS.md) without downloading anything.
-
-## Techniques demonstrated
-
-Data import and labeling, scale construction and reverse coding, dummy-variable
-creation, reliability analysis (Cronbach's alpha), distributional/normality
-checking, independent-samples t-tests, lagged dependent-variable regression, and
-clustered / complex-survey modeling (`GLM`, `SURVEYREG`, `GENMOD`/GEE, `REG`).
 
 ## Reproducing the analysis
 
