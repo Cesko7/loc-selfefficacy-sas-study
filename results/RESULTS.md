@@ -1,9 +1,6 @@
 # Results: Charts & Diagnostics
 
-This page shows the plots produced by the SAS analysis so they render directly
-on GitHub. The complete numeric output (every table, plus these charts) is in
-[`analysis_results.html`](analysis_results.html). Download it and open in a
-browser to view the full self-contained report.
+This page shows the plots produced by the SAS analysis so they render directly on GitHub. The complete numeric output (every table, plus these charts) is in [`analysis_results.html`](analysis_results.html). Download it and open in a browser to view the full self-contained report.
 
 ## Distribution & normality diagnostics
 
